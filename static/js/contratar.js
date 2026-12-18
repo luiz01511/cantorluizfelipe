@@ -60,11 +60,10 @@
   }
 
   function mensagem() {
-    var d = dados();
-    var m = "Olá, Luiz Felipe! Vim pela sua página e quero um orçamento de show.\n\n";
-    m += "*Nome:* " + d.nome + "\n*WhatsApp:* " + d.telefone;
-    if (formato) m += "\n*Interesse:* " + formato;
-    return m;
+    // nome e telefone completos vão só no e-mail; aqui só o primeiro nome, para a conversa soar natural
+    var primeiro = dados().nome.split(/\s+/)[0];
+    var m = "Olá, Luiz Felipe! Aqui é " + primeiro + ". Conheci seu trabalho pela sua página, gostei muito e quero um orçamento ";
+    return m + (formato ? "do " + formato + "." : "de show.");
   }
 
   // cópia do pedido por e-mail: o Luiz recebe o contato mesmo que a pessoa não envie a mensagem no WhatsApp
