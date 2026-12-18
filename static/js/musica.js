@@ -6,7 +6,8 @@
 
   var VIDEO = "IkExT0_OBpc";
   var TITULO = "A Cara do Golpe";
-  var CHAVE = "lf-musica"; // { t: segundos, pausada: bool }
+  var INICIO = 10; // pula a introdução: a música sempre começa (e recomeça) nos 10 s
+  var CHAVE = "lf-musica"; // { t: segundos, pausada: bool, ouvida: bool }
 
   function ler() { try { return JSON.parse(sessionStorage.getItem(CHAVE) || "{}"); } catch (e) { return {}; } }
   function gravar(o) { try { sessionStorage.setItem(CHAVE, JSON.stringify(o)); } catch (e) {} }
@@ -43,6 +44,8 @@
 
   function tocar() {
     if (!pronto) return;
+    // primeira vez com som: começa nos 10 s, mesmo que já estivesse rodando mudo
+    if (!estado.ouvida) { player.seekTo(INICIO, true); estado.ouvida = true; gravar(estado); }
     player.unMute();
     player.setVolume(70);
     player.playVideo();
@@ -88,7 +91,7 @@
     if (antes) antes();
     player = new YT.Player("lf-yt", {
       width: 200, height: 113, videoId: VIDEO,
-      playerVars: { autoplay: 1, mute: 1, controls: 0, loop: 1, playlist: VIDEO, playsinline: 1, rel: 0, start: Math.floor(estado.t || 0) },
+      playerVars: { autoplay: 1, mute: 1, controls: 0, playsinline: 1, rel: 0, start: Math.max(INICIO, Math.floor(estado.t || 0)) },
       events: {
         onReady: function () {
           pronto = true;
@@ -98,6 +101,8 @@
           if (liberado) tocar();
         },
         onStateChange: function (e) {
+          // terminou: volta para os 10 s em vez do começo
+          if (e.data === YT.PlayerState.ENDED) { player.seekTo(INICIO, true); player.playVideo(); return; }
           tocando = e.data === YT.PlayerState.PLAYING;
           desenhar();
         },
